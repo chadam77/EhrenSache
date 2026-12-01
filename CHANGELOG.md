@@ -9,6 +9,12 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+
+- Die Neuinstallation unterstützt MySQL 8.4. Die erzeugte Spalte der
+  Arbeitszeittabelle verwendet unter MySQL `VIRTUAL` und unter MariaDB `STORED`,
+  damit der Fremdschlüssel mit `ON DELETE CASCADE` angelegt werden kann.
+
 ## [1.23.1] – 2026-10-09
 
 ### Behoben
