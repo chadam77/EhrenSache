@@ -25,7 +25,9 @@ require_once __DIR__ . '/../../private/helpers/css_bundle.php';
  */
 
 $acBase    = rtrim(testConfig()['base_url'], '/');
-$acVersion = json_decode((string) sourceCode(dirname(__DIR__, 2) . '/version.json'), true)['version'];
+$acVersions = json_decode((string) sourceCode(dirname(__DIR__, 2) . '/version.json'), true);
+$acVersion = cssBundleCurrentVersion();
+$acAppVersion = $acVersions['version'];
 
 /**
  * GET ohne Weiterleitung; Kopfzeilen kleingeschrieben. curl entpackt nicht
@@ -202,12 +204,12 @@ test('Kompression: ohne Accept-Encoding kommt das Buendel unkomprimiert', functi
     assertSame(cssBundle('main'), $r['body']);
 });
 
-test('Kompression: JS, Dashboard-Seite und Check-in-App kommen mit gzip', function () use ($acBase, $acVersion) {
+test('Kompression: JS, Dashboard-Seite und Check-in-App kommen mit gzip', function () use ($acBase, $acVersion, $acAppVersion) {
     // Setzt mod_deflate + mod_filter im lokalen Apache voraus (httpd.conf).
     $pfade = [
         "/js/v{$acVersion}/modules/ui.js",
         '/',
-        "/checkin/js/app.js?v={$acVersion}",
+        "/checkin/js/app.js?v={$acAppVersion}",
         '/station/',
     ];
     foreach ($pfade as $p) {

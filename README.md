@@ -278,6 +278,44 @@ GitHub die Releases des Projekts abonnierst: **Watch → Custom → Releases**.
 
 ## Funktionen
 
+### Gruppenabstimmungen
+
+Dieser Fork ergänzt eine öffentliche Terminabstimmung.
+Admin und Manager finden sie im Dashboard unter **Gruppenabstimmungen**. Beim Anlegen
+wählen sie die Gruppen und tragen die Terminvorschläge mit Datum sowie optionaler
+Start- und Endzeit ein. Eine Beschreibung können sie ebenfalls ergänzen.
+Den erzeugten Link können sie kopieren und an die beteiligten Gruppen weitergeben.
+
+Mitglieder wählen im Browser zuerst ihre Termine oder „Keiner der Termine passt“.
+Anschließend wählen sie ihre Gruppe und geben ihren Vor- und Nachnamen an. Die Auswahl
+verwendet die in den Einstellungen hinterlegte Bezeichnung der Untergruppen. Der Name
+muss innerhalb der gewählten Gruppe eindeutig zu einem aktiven Mitglied passen.
+Pro Mitglied und Umfrage zählt eine Rückmeldung. Bei einem fehlenden oder mehrdeutigen
+Treffer verweist die Seite an den Admin.
+
+Über **Bearbeiten** lassen sich Titel, Beschreibung, Gruppen und Termine bis zur
+ersten Rückmeldung korrigieren. Ab der ersten Rückmeldung ist die Abstimmung gesperrt
+und die Auswertung bleibt zugänglich. Die Übersicht zeigt, wann und von wem die
+Abstimmung angelegt wurde. Admins und Manager können eine Abstimmung nach
+Bestätigung löschen. Dabei werden ihre Rückmeldungen gelöscht und der Link
+wird ungültig.
+
+Verwalter sehen die Anzahl der Rückmeldungen je Gruppe und die Zusagen je
+Terminvorschlag. Die höchste positive Zahl wird je Gruppe hervorgehoben, auch bei
+Gleichstand. Der Link läuft am Ende des spätesten vorgeschlagenen Tages (Europe/Berlin)
+ab. Die Auswertung bleibt im Dashboard verfügbar.
+
+Beim Wechsel von EhrenSache 1.23.1 die Fork-Dateien hochladen und danach im
+Update-Assistenten „Dateien bereits hochgeladen“ wählen. Die Migration auf 1.23.2
+legt die benötigten Tabellen an. Bei einer Neuinstallation übernimmt das der Installer.
+Eine bestehende Fork-Installation auf 1.23.2 verwendet dieselben Tabellen weiter.
+Automatische Aktualisierungen vom Originalprojekt sind in diesem Fork deaktiviert.
+
+Für einen neuen Web-Build kann die Anwendungsversionsnummer gleich bleiben.
+Der UTC-Zeitpunkt in version.json unter build bestimmt zusammen mit version den
+Pfadabschnitt der CSS- und JavaScript-Dateien. Die Einträge in public/index.html,
+public/login.html und public/gruppenabstimmung.html müssen dazu passen.
+
 ### Für Administratoren
 
 **Dashboard-Zugriff:**

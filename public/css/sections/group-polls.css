@@ -1,0 +1,108 @@
+/* Die Dialoge übernehmen das Layout der übrigen Dashboard-Modals. */
+.group-poll-modal {
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+}
+
+.group-poll-modal[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.group-poll-modal::backdrop {
+    background: transparent;
+}
+
+.group-poll-modal [hidden],
+#gruppenabstimmungen [hidden] {
+    display: none;
+}
+
+.group-poll-modal .poll-form-fields {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+}
+
+.group-poll-modal legend {
+    margin-bottom: var(--spacing-xs);
+    color: var(--text-medium);
+    font-weight: 500;
+}
+
+.poll-date-row,
+.poll-group-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.poll-date-row {
+    align-items: flex-end;
+    margin-bottom: var(--spacing-sm);
+}
+
+#groupPollCreateModal .poll-date-row .form-group {
+    flex: 1 1 9rem;
+    margin: 0;
+}
+
+.poll-hint {
+    margin-bottom: var(--spacing-sm);
+    color: var(--text-light);
+    font-size: 0.875rem;
+}
+
+.poll-error {
+    color: var(--danger-color);
+}
+
+#gruppenabstimmungen .poll-ended {
+    background: var(--bg-light);
+    color: var(--text-medium);
+}
+
+.poll-actions-heading {
+    width: 1%;
+}
+
+.poll-description {
+    margin-bottom: var(--spacing-sm);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.poll-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--spacing-sm);
+}
+
+.poll-link input {
+    width: 100%;
+    min-width: 0;
+}
+
+.poll-results-table table {
+    min-width: max-content;
+}
+
+.poll-results-table td {
+    text-align: center;
+}
+
+.poll-count-label {
+    display: block;
+    font-weight: 400;
+}
+
+.poll-results-table td.poll-best-result {
+    background: #d4edda;
+    color: #155724;
+    font-weight: 700;
+}

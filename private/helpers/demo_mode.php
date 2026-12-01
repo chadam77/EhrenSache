@@ -83,6 +83,8 @@ const DEMO_WRITE_DENIED = [
     'cleanup',                // löscht Daten
     'regenerate_token',       // erzeugt API-Zugangsmittel
     'update_check',           // fragt GitHub an und schreibt Einstellungen
+    'group_polls',            // keine öffentlichen Links aus der Demo ausgeben
+    'group_poll_public',      // öffentliche Teilnahme erfordert eine echte Umfrage
     'calendar_feed',          // Abo-Links (FI-8): Besucher legen Termine mit beliebigem
                               // Text an und koennten sie als abonnierbaren Kalender
                               // unter der Projektdomain verbreiten; GET (Status) bleibt

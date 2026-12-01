@@ -1057,6 +1057,12 @@ export async function loadAllData() {
         case 'termine':
             await showAppointmentSection();
             break;
+        case 'gruppenabstimmungen':
+            if (isAdminOrManager) {
+                const { showGroupPollSection } = await import('./group_polls.js');
+                await showGroupPollSection();
+            }
+            break;
         case 'anwesenheit':
             await showRecordsSection();
             break;

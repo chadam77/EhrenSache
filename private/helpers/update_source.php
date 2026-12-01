@@ -140,7 +140,9 @@ function updateParseRelease(array $json): array
 /** Liest das neueste Release. $http ist austauschbar, damit sich das ohne Netz prüfen lässt. */
 function updateFetchLatest(?callable $http = null): array
 {
-    $http ??= 'updateHttpGet';
+    if ($http === null) {
+        throw new RuntimeException('Automatische Updates aus dem Originalprojekt sind für diesen Fork deaktiviert. Bitte spielt ein Paket des Forks von Hand ein.');
+    }
     $antwort = $http(UPDATE_RELEASE_API);
 
     switch ($antwort['status']) {

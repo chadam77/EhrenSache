@@ -9,6 +9,35 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- **Gruppenabstimmungen für Admins und Manager.** Im Dashboard Gruppen und Termine
+  zur Auswahl stellen. Jeder Vorschlag hat ein Datum sowie eine optionale Start-
+  und Endzeit. Eine Beschreibung kann ergänzt werden.
+- **Öffentliche Teilnahme per Link.** Mitglieder wählen passende Termine oder
+  „Keiner der Termine passt“ und geben anschließend Gruppe sowie Vor- und Nachnamen an.
+  Die Seite verwendet die eingestellte Bezeichnung der Untergruppen. Eine Rückmeldung
+  zählt pro eindeutig zugeordnetem, aktivem Mitglied. Bei fehlender eindeutiger
+  Zuordnung verweist die Seite an den Admin. Der Link läuft um Mitternacht am Ende
+  des spätesten vorgeschlagenen Tages ab.
+- **Bearbeitung und Auswertung.** Titel, Beschreibung, Gruppen und Termine sind
+  bis zur ersten Rückmeldung bearbeitbar. Die Auswertung öffnet sich als eigene
+  Dashboard-Ansicht und zeigt die Anzahl der Zusagen je Termin und Gruppe. Die
+  höchsten positiven Werte werden auch bei Gleichstand hervorgehoben. Der
+  Kopieren-Button steht direkt neben dem Abstimmungslink.
+- Die Übersicht zeigt Erstelldatum und Ersteller. Sie sortiert absteigend nach
+  Erstelldatum. Bei älteren Abstimmungen ohne gespeicherte Angabe steht „Unbekannt“.
+- Admins und Manager können eine Gruppenabstimmung nach Bestätigung samt
+  Rückmeldungen löschen. Der Abstimmungslink wird dadurch ungültig.
+
+### Geändert
+
+- Der Fork lässt sich über den manuellen Update-Assistenten aktualisieren.
+  Automatische Aktualisierungen aus dem Originalprojekt sind deaktiviert.
+- Dashboard, Anmeldeseite und öffentliche Abstimmung nutzen Version und
+  Build-Zeitpunkt für die Adressen von CSS und JavaScript. Neue Builds erhalten
+  eigene Asset-Adressen bei gleichbleibender Anwendungsversionsnummer.
+
 ### Behoben
 
 - Die Neuinstallation unterstützt MySQL 8.4. Die erzeugte Spalte der

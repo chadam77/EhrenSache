@@ -154,9 +154,17 @@ function cssBundleUseGzip(string $acceptEncoding, bool $zlib, bool $outputCompre
     }
     return false;
 }
-/** Aktuelle Version aus version.json. */
+/** Pfadversion der Webdateien aus Versionsnummer und Build-Zeitpunkt. */
 function cssBundleCurrentVersion(): string
 {
     $data = json_decode((string) @file_get_contents(__DIR__ . '/../../version.json'), true);
-    return is_array($data) && is_string($data['version'] ?? null) ? $data['version'] : '';
+    $version = $data['version'] ?? null;
+    if (!is_string($version)) {
+        return '';
+    }
+    $build = $data['build'] ?? null;
+    if (!is_string($build) || !preg_match('/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}Z)?$/D', $build)) {
+        return $version;
+    }
+    return $version . '.' . preg_replace('/\D/', '', $build);
 }

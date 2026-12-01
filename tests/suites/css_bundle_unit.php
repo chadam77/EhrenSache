@@ -151,9 +151,9 @@ test('Fehlerkommentar kann nicht aus dem Kommentar ausbrechen', function () {
     }
 });
 
-test('cssBundleCurrentVersion liest version.json', function () {
-    $v = json_decode(rawSource(dirname(__DIR__, 2) . '/version.json'), true)['version'];
-    assertSame($v, cssBundleCurrentVersion());
+test('cssBundleCurrentVersion verwendet Version und Build aus version.json', function () {
+    $data = json_decode(rawSource(dirname(__DIR__, 2) . '/version.json'), true);
+    assertSame($data['version'] . '.' . preg_replace('/\D/', '', $data['build']), cssBundleCurrentVersion());
 });
 
 test('Importe werden mit LF und CRLF aufgelöst', function () {

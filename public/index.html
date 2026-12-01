@@ -15,10 +15,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EhrenSache - Dashboard</title>
 
-    <link rel="stylesheet" href="css/v1.23.1/main.css">
+    <link rel="stylesheet" href="css/v1.23.2.20261201000330/main.css">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <meta name="robots" content="noindex, nofollow">
-    <script type="module" src="js/v1.23.1/theme.js"></script>
+    <script type="module" src="js/v1.23.2.20261201000330/theme.js"></script>
 </head>
 
 <body>
@@ -79,6 +79,9 @@
                 <li class="nav-item" data-section="termine" data-feature="appointments">
                     <span>📅 Termine</span>
                 </li>                                                   
+                <li class="nav-item" data-section="gruppenabstimmungen" data-role="manager">
+                    <span>🗳️ Gruppenabstimmungen</span>
+                </li>
                 <li class="nav-item" data-section="anwesenheit" data-feature="attendance">
                     <span>✅ Anwesenheit</span>
                 </li>
@@ -1065,6 +1068,55 @@
                 </div>
             </div>
 
+            <section class="content-section" id="gruppenabstimmungen" data-role="manager">
+                <div id="groupPollListPage">
+                    <div class="content-header">
+                        <h1>Gruppenabstimmungen</h1>
+                        <div class="header-actions">
+                            <button id="groupPollRefresh" class="btn-secondary" type="button" data-action="refresh-group-polls">Aktualisieren</button>
+                            <button id="groupPollOpenCreate" class="btn-add" type="button" data-action="open-group-poll-create" disabled>+ Neue Abstimmung</button>
+                        </div>
+                    </div>
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Abstimmung</th>
+                                    <th scope="col" aria-sort="descending">Erstellt am</th>
+                                    <th scope="col">Erstellt von</th>
+                                    <th scope="col">Status</th>
+                                    <th class="poll-actions-heading" scope="col">Aktionen</th>
+                                </tr>
+                            </thead>
+                            <tbody id="groupPollList">
+                                <tr><td class="loading" colspan="5">Abstimmungen werden geladen …</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="groupPollResultsPage" hidden>
+                    <div class="content-header">
+                        <h1 id="groupPollHeading" tabindex="-1">Auswertung</h1>
+                        <div class="header-actions">
+                            <button class="btn-secondary" type="button" data-action="close-group-poll-results">Zurück zur Übersicht</button>
+                        </div>
+                    </div>
+                    <p id="groupPollMessage" class="loading" role="status"></p>
+                    <div id="groupPollDetail" hidden>
+                        <p id="groupPollResultDescription" class="poll-description" hidden></p>
+                        <p id="groupPollStatus" class="poll-hint"></p>
+                        <div id="groupPollLinkBox" class="form-group" hidden>
+                            <label for="groupPollLink">Abstimmungslink</label>
+                            <div class="poll-link">
+                                <input id="groupPollLink" type="url" readonly>
+                                <button id="groupPollCopy" class="btn-secondary" type="button" data-action="copy-group-poll-link" aria-label="Abstimmungslink kopieren">Kopieren</button>
+                            </div>
+                        </div>
+                        <div id="groupPollResults" class="data-table poll-results-table"></div>
+                    </div>
+                </div>
+            </section>
+
             <!-- Anwesenheit Section -->
             <div class="content-section" id="anwesenheit">
                 <div class="content-header">
@@ -1793,6 +1845,47 @@
             </div>
         </div>
     </div>
+
+    <!-- Dialog für Gruppenabstimmungen -->
+    <dialog class="modal group-poll-modal" id="groupPollCreateModal" aria-labelledby="groupPollCreateTitle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="groupPollCreateTitle">Neue Gruppenabstimmung</h2>
+                <button class="close-modal" type="button" aria-label="Schließen" data-action="close-group-poll-create">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="groupPollForm">
+                    <fieldset id="groupPollFormFields" class="poll-form-fields">
+                        <div class="form-group">
+                            <label for="groupPollTitle">Titel*</label>
+                            <input id="groupPollTitle" type="text" required maxlength="120" autofocus>
+                        </div>
+                        <div class="form-group">
+                            <label for="groupPollDescription">Beschreibung (optional)</label>
+                            <textarea id="groupPollDescription" rows="3" maxlength="2000"></textarea>
+                        </div>
+                        <fieldset class="poll-form-fields form-group">
+                            <legend>Gruppen*</legend>
+                            <div id="groupPollGroups" class="poll-group-options"></div>
+                        </fieldset>
+                        <fieldset class="poll-form-fields form-group">
+                            <legend>Terminvorschläge*</legend>
+                            <div id="groupPollDates"></div>
+                            <button id="groupPollAddDate" class="btn-secondary" type="button" data-action="add-group-poll-date">+ Termin hinzufügen</button>
+                        </fieldset>
+                        <p id="groupPollLegacyDateHint" class="poll-hint" hidden>Beim Speichern wird aus einem bisherigen Datumsbereich ein einzelner Termin am ersten Tag.</p>
+                        <p class="poll-hint">Der Link ist bis Mitternacht am Ende des letzten vorgeschlagenen Tages gültig.</p>
+                        <p class="poll-hint">Sobald die erste Rückmeldung vorliegt, ist die Abstimmung für Änderungen gesperrt.</p>
+                        <p id="groupPollCreateError" class="poll-error" role="alert"></p>
+                    </fieldset>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="groupPollCancel" class="btn-cancel" type="button" data-action="close-group-poll-create">Abbrechen</button>
+                <button id="groupPollPublish" class="btn-save" type="submit" form="groupPollForm" disabled>Speichern</button>
+            </div>
+        </div>
+    </dialog>
 
     <!-- Modal für Anwesenheiten -->
     <div class="modal" id="recordModal">
@@ -2858,35 +2951,35 @@
         </div>
     </div>
 
-    <script src="./js/v1.23.1/vendor/qrcode.js"></script>
+    <script src="./js/v1.23.2.20261201000330/vendor/qrcode.js"></script>
 
     <!-- Konfiguration -->
-    <script type="module" src="./js/v1.23.1/config.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/config.js"></script>
 
     <!-- Module -->
-    <script type="module" src="./js/v1.23.1/modules/settings.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/utils.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/api.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/ui.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/auth.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/members.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/appointments.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/grouping.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/responses.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/records.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/exceptions.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/users.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/devices.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/profile.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/management.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/statistics.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/worktime.js"></script>
-    <script type="module" src="./js/v1.23.1/modules/import_export.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/settings.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/utils.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/api.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/ui.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/auth.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/members.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/appointments.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/grouping.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/responses.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/records.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/exceptions.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/users.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/devices.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/profile.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/management.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/statistics.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/worktime.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/modules/import_export.js"></script>
 
     <!-- Hauptdatei -->
-    <script type="module" src="./js/v1.23.1/app.js"></script>
+    <script type="module" src="./js/v1.23.2.20261201000330/app.js"></script>
 
-    <script src="./js/v1.23.1/install-check.js"></script>
+    <script src="./js/v1.23.2.20261201000330/install-check.js"></script>
 
 </body>
 </html>

@@ -460,13 +460,14 @@ test('Die .htaccess komprimiert statische Textdateien, aber kein JSON und kein P
         'Die ETag-Zeile gehoert in <IfModule mod_headers.c>');
 });
 
-test('Dashboard und Login laden jede lokale CSS- und JS-Datei ueber die Version im Pfad', function () use ($repoRoot) {
+test('Dashboard, Login und Abstimmung laden CSS und JS ueber die Version im Pfad', function () use ($repoRoot) {
     // OI-120/OI-74. Eine einzige Referenz ohne Abschnitt laedt eine Datei unter
     // zweiter Adresse: bei einem Modul mit eigenem Zustand, bei allem anderen
     // bleibt nach einem Update die alte Fassung im Cache.
-    $version = json_decode((string) sourceCode($repoRoot . '/version.json'), true)['version'];
+    require_once $repoRoot . '/private/helpers/css_bundle.php';
+    $version = cssBundleCurrentVersion();
 
-    foreach (['/public/index.html', '/public/login.html'] as $rel) {
+    foreach (['/public/index.html', '/public/login.html', '/public/gruppenabstimmung.html'] as $rel) {
         $html = (string) sourceCode($repoRoot . $rel);
 
         // Jede href/src in einfachen oder doppelten Anfuehrungszeichen. Lokal ist

@@ -26,7 +26,7 @@
 // Dashboard zeigten; cache.addAll() scheiterte, und die Zwischenspeicherung
 // wurde abgeschaltet (ffe4690).
 
-const VERSION = '1.23.1';
+const VERSION = '1.23.2';
 const CACHE_PREFIX = 'checkin-';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 

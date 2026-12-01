@@ -97,6 +97,7 @@ require_once '../../private/handlers/appointment_responses.php';
 require_once '../../private/handlers/appointment_series.php';
 require_once '../../private/handlers/holidays.php';
 require_once '../../private/handlers/calendar.php';
+require_once '../../private/handlers/group_polls.php';
 
 
 // ============================================
@@ -377,6 +378,11 @@ if (!$istAngemeldet) {
 // KALENDER-FEED (FI-8, oeffentlich; das Token in der URL ist der Zugang)
 if ($resource === 'calendar') {
     handleCalendarDownload($db, $database, $request_method, $calendarFeedOwner);
+    exit();
+}
+
+if ($resource === 'group_poll_public') {
+    handlePublicGroupPoll($db, $database, $request_method);
     exit();
 }
 
@@ -712,6 +718,9 @@ try {
         break;
     case 'appointment_responses':
         handleAppointmentResponses($db, $database, $request_method, $authUserId, $authUserRole, $authMemberId);
+        break;
+    case 'group_polls':
+        handleGroupPolls($db, $database, $request_method, $isTokenAuth);
         break;
     case 'activity_types':
         handleActivityTypes($db, $database, $request_method, $id);
