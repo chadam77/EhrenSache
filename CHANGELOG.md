@@ -24,9 +24,11 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
   bis zur ersten Rückmeldung bearbeitbar. Die Auswertung öffnet sich als eigene
   Dashboard-Ansicht und zeigt die Anzahl der Zusagen je Termin und Gruppe. Die
   höchsten positiven Werte werden auch bei Gleichstand hervorgehoben. Der
-  Kopieren-Button steht direkt neben dem Abstimmungslink.
-- Die Übersicht zeigt Erstelldatum und Ersteller. Sie sortiert absteigend nach
-  Erstelldatum. Bei älteren Abstimmungen ohne gespeicherte Angabe steht „Unbekannt“.
+  Kopieren-Button steht direkt neben dem Abstimmungslink. Der Tab „Nach Gruppen“
+  zeigt für jede Gruppe die Termine mit den Namen der Personen, die zugesagt haben.
+- Die Übersicht zeigt Erstelldatum, Ersteller und die Anzahl der Rückmeldungen.
+  Sie sortiert absteigend nach Erstelldatum. Bei älteren Abstimmungen ohne
+  gespeicherte Angabe steht „Unbekannt“.
 - Admins und Manager können eine Gruppenabstimmung nach Bestätigung samt
   Rückmeldungen löschen. Der Abstimmungslink wird dadurch ungültig.
 
@@ -40,6 +42,7 @@ Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Behoben
 
+- Terminarten ohne Standard-Häkchen lassen sich auch mit strengem MySQL-SQL-Modus anlegen.
 - Die Neuinstallation unterstützt MySQL 8.4. Die erzeugte Spalte der
   Arbeitszeittabelle verwendet unter MySQL `VIRTUAL` und unter MariaDB `STORED`,
   damit der Fremdschlüssel mit `ON DELETE CASCADE` angelegt werden kann.

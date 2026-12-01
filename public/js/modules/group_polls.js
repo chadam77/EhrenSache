@@ -108,7 +108,7 @@ function pollButton(poll, icon, variant, label, action) {
 function renderListMessage(message) {
     const cell = node('td', message);
     cell.className = 'loading';
-    cell.colSpan = 5;
+    cell.colSpan = 6;
     cell.setAttribute('role', 'status');
     const row = node('tr');
     row.append(cell);
@@ -147,13 +147,88 @@ function renderPollList(polls) {
         const remove = pollButton(poll, '🗑', 'btn-delete', 'Löschen', 'delete-group-poll');
         remove.dataset.title = poll.title;
         actions.append(remove);
-        row.append(title, created, creator, status, actions);
+        const responses = node('td', String(poll.response_count ?? '–'));
+        row.append(title, created, creator, status, responses, actions);
         rows.append(row);
     }
     view.list.replaceChildren(rows);
 }
 
+function selectResultTab(tab) {
+    for (const candidate of view.resultTabs) {
+        const selected = candidate === tab;
+        candidate.setAttribute('aria-selected', String(selected));
+        candidate.tabIndex = selected ? 0 : -1;
+        document.getElementById(candidate.getAttribute('aria-controls')).hidden = !selected;
+    }
+}
+
+function handleResultTabKeys(event) {
+    const index = view.resultTabs.indexOf(event.target);
+    if (index < 0) return;
+    let target;
+    if (event.key === 'Home') {
+        target = view.resultTabs[0];
+    } else if (event.key === 'End') {
+        target = view.resultTabs.at(-1);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        const step = event.key === 'ArrowLeft' ? -1 : 1;
+        const length = view.resultTabs.length;
+        target = view.resultTabs[(index + step + length) % length];
+    } else {
+        return;
+    }
+    event.preventDefault();
+    selectResultTab(target);
+    target.focus();
+}
+
+function renderPollNames(poll) {
+    const list = document.createDocumentFragment();
+    for (const group of poll.groups) {
+        const panel = node('section');
+        panel.className = 'data-table poll-result-group';
+        panel.append(node('h2', group.name));
+
+        const responses = group.responses ?? [];
+        if (!responses.length) {
+            panel.append(node('p', 'Keine Rückmeldungen'));
+            list.append(panel);
+            continue;
+        }
+
+        const dates = poll.options.map(option => ({ label: formatGroupPollOption(option), names: [] }));
+        const none = { label: 'Keiner der Termine passt', names: [] };
+        for (const response of responses) {
+            for (const index of response.choices) {
+                dates[index]?.names.push(response.name);
+            }
+            if (!response.choices.length) none.names.push(response.name);
+        }
+        dates.push(none);
+        for (const date of dates) {
+            if (!date.names.length) continue;
+            const section = node('section');
+            section.className = 'poll-result-date';
+            const names = node('ul');
+            names.append(...date.names.map(name => node('li', name)));
+            section.append(node('h3', date.label), names);
+            panel.append(section);
+        }
+        list.append(panel);
+    }
+    view.namesList.replaceChildren(list);
+}
+
+function responseCountLabel(count) {
+    return count + (count === 1 ? ' Rückmeldung' : ' Rückmeldungen');
+}
+
 function renderPollResults(poll) {
+    renderPollNames(poll);
+    selectResultTab(view.resultTabs[0]);
+    const total = poll.groups.reduce((sum, group) => sum + Number(group.answered), 0);
+    view.responseTotal.textContent = responseCountLabel(total) + ' insgesamt';
     const url = new URL('./gruppenabstimmung.html', window.location.href);
     url.search = '';
     url.hash = poll.token;
@@ -175,7 +250,7 @@ function renderPollResults(poll) {
     for (const group of poll.groups) {
         const groupHeader = node('th', group.name);
         groupHeader.scope = 'col';
-        const answered = node('small', group.answered + (group.answered === 1 ? ' Rückmeldung' : ' Rückmeldungen'));
+        const answered = node('small', responseCountLabel(group.answered));
         answered.className = 'poll-count-label';
         groupHeader.append(answered);
         header.append(groupHeader);
@@ -351,8 +426,15 @@ function initialize() {
         publish: byId('groupPollPublish'), cancel: byId('groupPollCancel'),
         createError: byId('groupPollCreateError'), detail: byId('groupPollDetail'), message: byId('groupPollMessage'),
         heading: byId('groupPollHeading'), status: byId('groupPollStatus'), linkBox: byId('groupPollLinkBox'),
-        link: byId('groupPollLink'), results: byId('groupPollResults')
+        link: byId('groupPollLink'), results: byId('groupPollResults'),
+        responseTotal: byId('groupPollResponseTotal'),
+        resultTabs: [...byId('groupPollResultTabs').querySelectorAll('[role="tab"]')],
+        namesList: byId('groupPollNamesList')
     };
+    for (const tab of view.resultTabs) {
+        tab.addEventListener('click', () => selectResultTab(tab));
+    }
+    byId('groupPollResultTabs').addEventListener('keydown', handleResultTabKeys);
     view.form.addEventListener('submit', publishPoll);
     view.createModal.addEventListener('cancel', event => {
         if (view.formFields.disabled) event.preventDefault();

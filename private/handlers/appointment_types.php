@@ -74,8 +74,9 @@ function handleAppointmentTypes($db, $database, $method, $id) {
                 return;
             }
 
-            // Wenn is_default=true, setze alle anderen auf false
-            if(isset($data->is_default) && $data->is_default) {
+            $isDefault = empty($data->is_default) ? 0 : 1;
+            // Eine neue Standard-Terminart ersetzt die bisherige.
+            if ($isDefault) {
                 $db->exec("UPDATE {$prefix}appointment_types SET is_default = 0");
             }
 
@@ -87,7 +88,7 @@ function handleAppointmentTypes($db, $database, $method, $id) {
             if($stmt->execute([
                 $data->type_name,
                 $data->description ?? null,
-                $data->is_default ?? false,
+                $isDefault,
                 $data->color ?? '#667eea',
                 $responseSettings['responses_enabled'],
                 $responseSettings['responses_names_visible'],

@@ -273,10 +273,13 @@ function groupPollUpdate(PDO $db, string $prefix, int $pollId, array $data): voi
 function groupPollResults(PDO $db, string $prefix, int $pollId): void
 {
     $stmt = $db->prepare("SELECT p.title, p.token, p.options_json, p.groups_json,
-                                 p.expires_at <= UTC_TIMESTAMP() AS expired, v.group_id, v.choices_json
+                                 p.expires_at <= UTC_TIMESTAMP() AS expired, v.group_id, v.choices_json,
+                                 m.name, m.surname
                           FROM {$prefix}register_polls p
                           LEFT JOIN {$prefix}register_poll_votes v ON v.poll_id = p.poll_id
-                          WHERE p.poll_id = ?");
+                          LEFT JOIN {$prefix}members m ON m.member_id = v.member_id
+                          WHERE p.poll_id = ?
+                          ORDER BY m.surname, m.name, m.member_id");
     $stmt->execute([$pollId]);
     $poll = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$poll) {
@@ -289,6 +292,7 @@ function groupPollResults(PDO $db, string $prefix, int $pollId): void
     foreach ($groups as &$group) {
         $group['answered'] = 0;
         $group['counts'] = array_fill(0, count($options), 0);
+        $group['responses'] = [];
     }
     unset($group);
 
@@ -297,7 +301,12 @@ function groupPollResults(PDO $db, string $prefix, int $pollId): void
         $groupId = (int) $vote['group_id'];
         if (isset($groups[$groupId])) {
             $groups[$groupId]['answered']++;
-            foreach (json_decode($vote['choices_json'], true, 16, JSON_THROW_ON_ERROR) as $choice) {
+            $choices = json_decode($vote['choices_json'], true, 16, JSON_THROW_ON_ERROR);
+            $name = trim(($vote['name'] ?? '') . ' ' . ($vote['surname'] ?? ''));
+            if ($name !== '') {
+                $groups[$groupId]['responses'][] = ['name' => $name, 'choices' => $choices];
+            }
+            foreach ($choices as $choice) {
                 $groups[$groupId]['counts'][$choice]++;
             }
         }
@@ -374,12 +383,18 @@ function handleGroupPolls(PDO $db, $database, string $method, bool $isTokenAuth)
                                     JSON_UNQUOTE(JSON_EXTRACT(p.options_json, '$.created_at')) AS created_at,
                                     COALESCE(NULLIF(TRIM(CONCAT_WS(' ', m.name, m.surname)), ''),
                                              NULLIF(TRIM(u.name), ''), u.email) AS creator_name,
+                                    COALESCE(v.response_count, 0) AS response_count,
                                     (COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p.options_json, '$.edit_locked')), 'false') = 'true'
-                                     OR EXISTS (SELECT 1 FROM {$prefix}register_poll_votes v WHERE v.poll_id = p.poll_id)) AS edit_locked
+                                     OR COALESCE(v.response_count, 0) > 0) AS edit_locked
                              FROM {$prefix}register_polls p
                              LEFT JOIN {$prefix}users u
                                  ON u.user_id = CAST(JSON_UNQUOTE(JSON_EXTRACT(p.options_json, '$.created_by')) AS UNSIGNED)
                              LEFT JOIN {$prefix}members m ON m.member_id = u.member_id
+                             LEFT JOIN (
+                                 SELECT poll_id, COUNT(*) AS response_count
+                                 FROM {$prefix}register_poll_votes
+                                 GROUP BY poll_id
+                             ) v ON v.poll_id = p.poll_id
                              ORDER BY created_at DESC, p.poll_id DESC")->fetchAll(PDO::FETCH_ASSOC);
         groupPollResponse(200, ['success' => true, 'data' => [
             'groups' => groupPollGroupList($db, $prefix), 'polls' => $polls
